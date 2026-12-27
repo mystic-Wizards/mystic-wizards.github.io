@@ -689,18 +689,9 @@
         .reaction-bubble { position: absolute; left: 50%; top: -0.4rem; font-size: 2rem; pointer-events: none; z-index: 60; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
         .turn-timer { color: #fda4af; }
         @media (max-width: 639px) { #reaction-bar { right: auto; left: .4rem; bottom: 10.6rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .15rem; border-radius: 1rem; } #reaction-bar button { width: 1.9rem; height: 1.9rem; font-size: .95rem; } }
-        /* ---------- Zaubertisch ---------- */
-        #table-area { width: 100% !important; height: 100% !important; --table: min(50vw, 60vh, 600px); }
+        /* Die Karten liegen frei über dem Hintergrund */
+        #table-area { width: 100% !important; height: 100% !important; }
         .table-emblem, .table-label { display: none !important; }
-        .mage-table { position: absolute; left: 50%; top: 50%; width: var(--table); aspect-ratio: 1; margin: calc(var(--table) / -2) 0 0 calc(var(--table) / -2); transform: perspective(1100px) rotateX(38deg); transform-style: preserve-3d; pointer-events: none; }
-        .mage-table > * { position: absolute; inset: 0; border-radius: 50%; }
-        .mt-glow { inset: -16% !important; transform: translateZ(-30px); background: radial-gradient(circle, transparent 52%, var(--table-glow, #8b5cf6) 60%, transparent 71%); opacity: .4; transition: background .6s; }
-        .mt-side { background: linear-gradient(90deg, #1a0e08, #5b3820 30%, #7a4c2a 50%, #5b3820 70%, #1a0e08); transform: translateZ(calc(var(--i) * -5px)); }
-        .mt-top { background: conic-gradient(from 20deg, #6d4425, #a87443, #5b3820, #96643a, #4d2e19, #a87443, #6d4425); box-shadow: inset 0 0 0 2px #f6d27a, inset 0 0 18px rgba(0,0,0,.6); }
-        .mt-felt { inset: 5.5% !important; background: radial-gradient(circle at 50% 42%, #34298a 0%, #231a66 45%, #150f43 80%, #0c0829 100%); box-shadow: 0 0 0 2px #f6d27a, inset 0 0 50px rgba(0,0,0,.75), inset 0 0 90px -20px var(--table-glow, #8b5cf6); transition: box-shadow .6s; }
-        .mt-runes { inset: 8% !important; color: #f6d27a; opacity: .55; animation: spin-plain 150s linear infinite; }
-        .mt-runes svg { width: 100%; height: 100%; display: block; }
-        .mt-runes .rune-suit { opacity: .95; }
 
         /* ---------- Figuren ---------- */
         .avatar { overflow: hidden; } .avatar svg { width: 100%; height: 100%; display: block; }
@@ -734,7 +725,6 @@
         .invited #invite-btn { display: block; margin-top: .9rem; }
 
         @media (max-width: 640px) {
-            #table-area { --table: min(80vw, 40vh); }
             #player-hand { --card-w: 84px; --card-h: 126px; --card-r: 10px; --card-fs: 14px; }
             #player-1, #player-3 { width: 5.1rem; padding: .4rem .3rem !important; text-align: center; }
             #player-1 .seat-row, #player-3 .seat-row { flex-direction: column; gap: .25rem; }
@@ -746,7 +736,7 @@
             .play-tag.p1, .play-tag.p3 { display: none; }
             #reaction-bar { bottom: calc(var(--hand-h, 11.5rem) + .4rem) !important; }
         }
-        @media (max-width: 640px) and (max-height: 720px) { #player-hand { --card-w: 70px; --card-h: 105px; --card-r: 9px; --card-fs: 12px; } #table-area { --table: min(74vw, 40vh); } }
+        @media (max-width: 640px) and (max-height: 720px) { #player-hand { --card-w: 70px; --card-h: 105px; --card-r: 9px; --card-fs: 12px; } }
 
         @media (min-width: 641px) and (max-width: 999px) and (min-height: 501px) { #reaction-bar { bottom: calc(var(--hand-h, 11.5rem) + .4rem); } }
 
@@ -756,7 +746,7 @@
             .brand-logo { width: 2.1rem; height: 2.1rem; }
             #status-bar { position: absolute; top: .3rem; left: 3.8rem; right: 13rem; width: auto; padding: 0; z-index: 50; }
             #status-bar > div { padding: .25rem .9rem; } #status-message { min-width: 0; font-size: .9rem; } #ui-round { font-size: 1rem; line-height: 1.4; }
-            #table-area { --table: min(44vw, 74vh); top: 14px; }
+            #table-area { top: 14px; }
             #trick-zone { --card-w: 54px; --card-h: 81px; --card-r: 7px; --card-fs: 9px; }
             #player-hand { --card-w: 68px; --card-h: 102px; --card-r: 8px; --card-fs: 11.5px; }
             #player-hand .picked .card3d { --ly: -34px; --s: 1.25; }
@@ -897,7 +887,7 @@
         </div>
 
         <!-- Center Table (Gespielte Karten) -->
-        <div id="table-area" class="relative z-0"><div class="mage-table" id="mage-table" aria-hidden="true"><i class="mt-glow"></i><i class="mt-side" style="--i:5"></i><i class="mt-side" style="--i:4"></i><i class="mt-side" style="--i:3"></i><i class="mt-side" style="--i:2"></i><i class="mt-side" style="--i:1"></i><i class="mt-top"></i><i class="mt-felt"></i><div class="mt-runes" id="mt-runes"></div></div><div id="trick-zone" class="absolute inset-0"></div>
+        <div id="table-area" class="relative z-0"><div id="trick-zone" class="absolute inset-0"></div>
             <!-- Gespielte Karten landen hier -->
         </div>
 
@@ -1981,7 +1971,6 @@
                 case 'trump': {
                     gameState.trumpCard = d.card; gameState.trumpSuit = d.suit;
                     markTrumps();
-                    document.getElementById('mage-table').style.setProperty('--table-glow', d.suit ? SUIT_HEX[d.suit] : '#8b5cf6');
                     const t = document.getElementById('trump-card-container');
                     t.innerHTML = '';
                     document.getElementById('trump-select-modal').classList.add('hidden');
@@ -2944,14 +2933,6 @@
             fxRun();
         }
 
-        // Runenkreis auf dem Tisch, mit den vier Elementen der Kartenfarben
-        function renderRunes() {
-            const ticks = Array.from({ length: 48 }, (_, i) => `<path d="M100 ${i % 4 ? 7 : 4}V${i % 4 ? 12 : 15}" transform="rotate(${i * 7.5} 100 100)"/>`).join('');
-            const glyphs = ['M-4-6V6M-4-6L4 0-4 6', 'M0-7V7M-5-3L5 3M5-3L-5 3', 'M-4 7V-7L4 0V7', 'M0-7L5 0 0 7-5 0z', 'M-4-7L4 7M4-7L-4 7M-4 0H4', 'M0 7V-7M0-7L-5-1M0-7L5-1', 'M-5-6H5L0 7z', 'M-4 7V-7H4M-4 0H3'];
-            const runes = Array.from({ length: 16 }, (_, i) => i % 4 ? `<path d="${glyphs[i % 8]}" transform="rotate(${i * 22.5} 100 100) translate(100 26) scale(.8)"/>` : '').join('');
-            const signs = ['blue', 'green', 'red', 'yellow'].map((s, i) => `<g class="rune-suit" transform="rotate(${i * 90} 100 100) translate(88 14)" style="color:${SUIT_HEX[s]}"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">${svgIcon(SUIT_ICONS[s]).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`).join('');
-            document.getElementById('mt-runes').innerHTML = `<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="69" stroke-dasharray="1.5 4"/>${ticks}${runes}<path d="M100 31L140.600 155.800 34.400 78.700H165.600L59.400 155.800Z"/><path d="M100 169L59.400 44.200 165.600 121.300H34.400L140.600 44.200Z" opacity=".5"/><circle cx="100" cy="100" r="27"/><circle cx="100" cy="100" r="22" stroke-dasharray="3 3"/>${signs}</svg>`;
-        }
         // Abstand der Karten von der Tischmitte
         const tableScale = () => window.innerHeight <= 500 ? .5 : window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
 
@@ -3191,7 +3172,7 @@
             document.querySelectorAll('[data-suit-icon]').forEach(b => b.innerHTML = svgIcon(SUIT_ICONS[b.dataset.suitIcon]));
             const nameInput = document.getElementById('player-name');
             try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
-            initFace(); renderRunes();
+            initFace();
             addEventListener('resize', layoutHand);
             let nameTimer;
             nameInput.addEventListener('keydown', e => { if (e.key === 'Enter' && document.body.classList.contains('invited')) joinRoom(); });
