@@ -351,6 +351,10 @@
             transition: transform .15s, filter .15s;
         }
         .bid-btn:hover { transform: translateY(-3px) scale(1.06); filter: brightness(1.08); }
+        .bid-btn:disabled { position: relative; transform: none; filter: none; cursor: not-allowed; color: rgba(255,255,255,.4); background: rgba(255,255,255,.05); border: 1px dashed rgba(253,164,175,.55); box-shadow: none; }
+        .bid-btn:disabled::after { content: ''; position: absolute; left: 12%; right: 12%; top: calc(50% - 1px); height: 2px; border-radius: 2px; background: #fda4af; transform: rotate(-45deg); }
+        .bid-others span { white-space: nowrap; } .bid-others em { color: #fda4af; font-style: normal; }
+        @media (max-width: 640px) { #bid-modal.dense #bid-buttons { gap: .5rem; } #bid-modal.dense .bid-btn { width: 2.75rem; height: 2.75rem; border-radius: 12px; font-size: 1.2rem; } #bid-modal.dense .modal-title + p { display: none; } }
         .trump-choice { width: 4.2rem; height: 4.2rem; border-radius: 18px; display:grid; place-items:center; border: 2px solid rgba(255,255,255,.7); transition: transform .15s; box-shadow: 0 8px 18px rgba(0,0,0,.4); }
         .trump-choice:hover { transform: translateY(-3px) scale(1.08); }
         .trump-choice svg { width: 55%; height: 55%; }
@@ -475,7 +479,7 @@
         .last-trick-cards span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .last-trick-cards .won .card-inner { box-shadow: 0 0 0 2px var(--gold), 0 0 20px 5px rgba(246,210,122,.6); }
         .last-trick-cards .won span { color: var(--gold); font-weight: 700; }
-        .bid-others { margin: -.7rem 0 1rem; font-size: .82rem; line-height: 1.4; color: var(--text-soft); }
+        .bid-others { margin: -.7rem 0 1rem; font-size: .82rem; line-height: 1.4; color: var(--text-soft); text-wrap: balance; }
         .bid-others b { color: #fff; }
 
         /* ---------- Karten der Gegner und Rückseiten ---------- */
@@ -1020,7 +1024,7 @@
                 <li><b>Spieler:</b> Ihr spielt zu viert, zu fünft oder zu sechst. Freie Plätze übernehmen Bots.</li>
                 <li><b>Karten:</b> 60 Karten – vier Farben mit den Werten 1 bis 13, dazu 4 Zauberer und 4 Narren.</li>
                 <li><b>Runden:</b> In Runde 1 bekommt jeder eine Karte, in Runde 2 zwei und so weiter. Danach wird eine Karte als Trumpf aufgedeckt. Zu viert gibt es bis zu 15 Runden, zu fünft 12 und zu sechst 10.</li>
-                <li><b>Tipp:</b> Bevor gespielt wird, sagt jeder voraus, wie viele Stiche er in dieser Runde holt.</li>
+                <li><b>Tipp:</b> Bevor gespielt wird, sagt jeder voraus, wie viele Stiche er in dieser Runde holt. Alle Tipps zusammen dürfen nie genau aufgehen: In Runde 5 dürfen es nicht genau 5 Stiche sein. Wer als Letzter tippt, muss also ausweichen.</li>
                 <li><b>Stiche:</b> Die angespielte Farbe muss bedient werden. Zauberer und Narren darfst du immer spielen.</li>
                 <li><b>Wer gewinnt:</b> Der erste Zauberer gewinnt den Stich, sonst der höchste Trumpf, sonst die höchste Karte der angespielten Farbe. Narren verlieren immer.</li>
                 <li><b>Punkte:</b> Tipp genau getroffen: 20 Punkte plus 10 je Stich. Daneben: minus 10 je Stich Abweichung.</li>
@@ -1548,7 +1552,7 @@
         // ================= Multiplayer (PeerJS, Host-gesteuert) =================
         // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
         const PEER_PREFIX = 'mystic-wizard-v1-';
-        const PROTOCOL = 2;                                           // Seit 2 kann ein Raum mehr als 4 Spieler haben
+        const PROTOCOL = 3;                                           // Seit 2 kann ein Raum mehr als 4 Spieler haben, seit 3 dürfen die Tipps nicht aufgehen
         const MIN_PLAYERS = 4, MAX_PLAYERS = 6;                       // Bots füllen auf mindestens 4 auf, Menschen passen bis zu 6 hinein
         const roundLimit = n => Math.floor(60 / n);                   // 60 Karten: zu viert 15 Runden, zu fünft 12, zu sechst 10
         const BOT_NAMES = ['Bot Luna', 'Bot Noah', 'Bot Mira', 'Bot Finn', 'Bot Ida'];
@@ -2471,9 +2475,10 @@
                 : `${c.value === 'W' ? 'Hier liegt ein Zauberer, darum durfte der Geber die Farbe wählen.' : 'Diese Karte bestimmt den Trumpf.'} ${s} ist jetzt die stärkste Farbe und schlägt alle anderen. Deine Trümpfe haben einen goldenen Stern.`;
             return coach('trump', 'Der Trumpf', text, '#trump-area');
         }
-        function coachBid() {
-            const n = Math.min(gameState.round, Math.round(expectedTricks(me().hand))), idea = `Mein Vorschlag für deine Karten: ${n}.`;
+        async function coachBid() {
+            const n = nearestBid(net.mySeat, expectedTricks(me().hand)), blocked = blockedBid(net.mySeat), idea = `Mein Vorschlag für deine Karten: ${n}.`;
             if (gameState.round === 1) return coach('bid1', 'Dein Tipp', `Sag voraus, wie viele Stiche du holst. Genau richtig gibt 20 Punkte plus 10 je Stich. Daneben kostet 10 Punkte je Stich Unterschied. ${idea}`, '#player-hand');
+            if (gameState.players.every((p, i) => i === net.mySeat || p.bid >= 0)) await coach('last', 'Der letzte Tipp', `Du tippst als Letzter. Alle Tipps zusammen dürfen nie genau so viele Stiche ergeben, wie jeder Karten hat. ${blocked < 0 ? 'Diesmal passt jede Zahl.' : `Darum ist die ${blocked} jetzt gesperrt.`}`, '#table-info');
             return coach('bid' + gameState.round, 'Wieder tippen', `Zauberer gewinnen fast immer, hohe Trümpfe oft, Narren nie. ${idea}`, '#player-hand');
         }
         function coachPlay() {
@@ -2495,7 +2500,8 @@
             gameState.maxRounds = Number.isFinite(selectedRounds) ? Math.min(roundLimit(seatCount()), Math.max(1, selectedRounds)) : roundLimit(seatCount());
             if (gameState.tutorial) gameState.maxRounds = 3;
             gameState.players.forEach(p => p.score = 0);
-            gameState.dealerIndex = seatCount() - 1; // der Host gibt in Runde 1, sein linker Nachbar fängt an
+            // Der Geber tippt als Letzter und muss oft ausweichen. Darum wird der erste ausgelost. In der Lernrunde ist der Spieler erst in Runde 3 dran.
+            gameState.dealerIndex = gameState.tutorial ? 1 : Math.floor(Math.random() * seatCount());
             await startRound();
         }
 
@@ -2608,7 +2614,7 @@
         }
 
         function validateDecision(seat, kind, v) {
-            if (kind === 'bid') return Number.isInteger(v) && v >= 0 && v <= gameState.round ? v : null;
+            if (kind === 'bid') return allowedBids(seat).includes(v) ? v : null;
             if (kind === 'trump') return suits.includes(v) ? v : null;
             if (kind === 'play') {
                 const id = v && typeof v === 'object' ? v.id : v;
@@ -2746,8 +2752,7 @@
 
         function smartBid(seat) {
             const hand = gameState.players[seat].hand, mine = hand.map(simCard), unseen = simUnseen(hand), trump = gameState.trumpSuit;
-            const est = Math.round(expectedTricks(hand)), options = [];
-            for (let b = Math.max(0, est - 2); b <= Math.min(gameState.round, est + 2); b++) options.push(b);
+            const est = Math.round(expectedTricks(hand)), options = allowedBids(seat).filter(b => Math.abs(b - est) <= 2);
             const sizes = gameState.players.map(() => gameState.round);
             return bestOption(options, sum => {
                 const deal = simDeal(seat, mine, unseen, sizes, {});
@@ -2788,6 +2793,14 @@
             return v;
         }
 
+        // Alle Tipps zusammen dürfen nie genau so viele Stiche ergeben, wie jeder Karten hat. Für den Letzten ist darum eine Zahl gesperrt.
+        function blockedBid(seat) {
+            const others = gameState.players.filter((p, i) => i !== seat);
+            return others.some(p => p.bid < 0) ? -1 : gameState.round - others.reduce((a, p) => a + p.bid, 0); // unter 0: nichts gesperrt
+        }
+        const allowedBids = seat => Array.from({ length: gameState.round + 1 }, (_, b) => b).filter(b => b !== blockedBid(seat));
+        const nearestBid = (seat, wish) => allowedBids(seat).reduce((a, b) => Math.abs(b - wish) <= Math.abs(a - wish) ? b : a);
+
         // Tipp: erwartete Stiche aus Zauberern, Trümpfen und hohen Karten schätzen
         function expectedTricks(hand) {
             const trump = gameState.trumpSuit, crowd = 4 / Math.max(4, seatCount()); // mehr Mitspieler: dieselbe Karte gewinnt seltener
@@ -2805,8 +2818,7 @@
         function botBid(seat, level) {
             if (level.smart && Math.random() >= level.slip) return smartBid(seat);
             const e = expectedTricks(gameState.players[seat].hand);
-            const bid = Math.round(e + (Math.random() - .5) * level.noise); // bewusst ungenau, damit Bots schlagbar bleiben
-            return Math.max(0, Math.min(gameState.round, bid));
+            return nearestBid(seat, e + (Math.random() - .5) * level.noise); // bewusst ungenau, damit Bots schlagbar bleiben
         }
 
         // Spielen: gezielt den eigenen Tipp treffen (mit gelegentlichen Fehlern)
@@ -2867,7 +2879,9 @@
             box.innerHTML = `<div class="bid-trump-text"><small>Trumpf</small><b>${suit ? `<span class="bid-trump-icon" style="color:${SUIT_HEX[suit]}">${svgIcon(SUIT_ICONS[suit])}</span>${SUIT_NAMES[suit]}` : 'Kein Trumpf'}</b>${note ? `<small>${note}</small>` : ''}</div>`;
             box.style.setProperty('--trump', suit ? SUIT_HEX[suit] : 'rgba(255,255,255,.25)');
             const said = gameState.players.filter(p => p.bid >= 0), sum = said.reduce((a, p) => a + p.bid, 0);
-            document.getElementById('bid-others').innerHTML = said.length ? `Schon angesagt: ${said.map(p => `${esc(p.name)} <b>${p.bid}</b>`).join(', ')}<br>Zusammen <b>${sum}</b> von <b>${gameState.round}</b>` : 'Du sagst als Erster an.';
+            const blocked = blockedBid(net.mySeat);
+            document.getElementById('bid-others').innerHTML = said.length ? `Schon angesagt: ${said.map(p => `<span>${esc(p.name)} <b>${p.bid}</b></span>`).join(', ')}<br>Zusammen <b>${sum}</b> von <b>${gameState.round}</b>`
+                + (blocked < 0 ? '' : `. <em>Genau ${gameState.round} ist verboten, also&nbsp;keine&nbsp;<b>${blocked}</b>.</em>`) : 'Du sagst als Erster an.';
             if (card) {
                 const el = createCardElement(card);
                 el.classList.add('live');
@@ -2880,11 +2894,13 @@
                 const modal = document.getElementById('bid-modal');
                 const btnContainer = document.getElementById('bid-buttons');
                 btnContainer.innerHTML = '';
+                modal.classList.toggle('dense', gameState.round >= 10); // am Handy kleinere Knöpfe, damit die Handkarten sichtbar bleiben
                 renderBidTrump();
                 for (let i = 0; i <= gameState.round; i++) {
                     const btn = document.createElement('button');
                     btn.className = 'bid-btn';
                     btn.innerText = i;
+                    btn.disabled = i === blockedBid(net.mySeat);
                     btn.onclick = () => { modal.classList.add('hidden'); resolve(i); };
                     btnContainer.appendChild(btn);
                 }
