@@ -1,6 +1,8 @@
 # mystic-wizard
 a card game that makes you obsessed with it 
 
+Online-Räume für bis zu 6 Personen, freie Plätze übernehmen Bots.
+
 ## Entwickeln
 
 Das Spiel ist `index.html`. Die Tailwind-Klassen sind fertig gebaut in `assets/tailwind.css`. Wenn du in `index.html` neue Tailwind-Klassen benutzt, baue die Datei neu:

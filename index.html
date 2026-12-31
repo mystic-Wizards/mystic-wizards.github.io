@@ -12,7 +12,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mystic Wizard">
     <meta property="og:title" content="Mystic Wizard – Kartenspiel für alle">
-    <meta property="og:description" content="Spiel mit Freunden oder gegen Bots: Sag deine Stiche voraus und hol dir die meisten Punkte. Kostenlos im Browser.">
+    <meta property="og:description" content="Spiel mit bis zu 5 Freunden oder gegen Bots: Sag deine Stiche voraus und hol dir die meisten Punkte. Kostenlos im Browser.">
     <meta property="og:url" content="https://mystic-wizards.github.io/">
     <meta property="og:image" content="https://mystic-wizards.github.io/og-image.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -147,7 +147,7 @@
         /* Klare Ziffern: Zierschriften zeigen die 1 als "I" */
         :root { --font-num: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif; }
         body .chip b, body .bid-btn, body #ui-round, body #score-round-num, body .score-table td,
-        body .card-corner .cv, body .num-badge, body .card-art .big-num, body #rounds-count, body .stat-tile b {
+        body .card-corner .cv, body .num-badge, body .card-art .big-num, body #rounds-count, body #table-size, body .stat-tile b {
             font-family: var(--font-num); font-variant-numeric: lining-nums tabular-nums; font-weight: 800;
         }
         /* Karten: Ecke unten rechts nicht auf den Kopf stellen (6 sah aus wie 9); bei Zauberer/Narr entfällt sie, damit der Titel nicht abgeschnitten wird */
@@ -765,6 +765,73 @@
             #coach.top > div, #coach.bottom > div { width: min(92vw, 34rem); } #coach.top > div { top: .5rem; }
         }
 
+        /* ---------- 5 und 6 Spieler ---------- */
+        .slot-more { grid-column: 1 / -1; margin: 0; padding: .5rem .7rem; text-align: center; border: 1px dashed rgba(94,234,212,.45); border-radius: 1rem; }
+        #seat-ring { display: contents; }
+        #player-4, #player-5, body[data-players="5"] #player-2 { display: none; }
+        body.many #player-4, body.many #player-5 { display: block; }
+        body.many .last-trick-cards { grid-template-columns: repeat(3, 1fr); }
+        /* Punktestand am Handy: eine Zeile je Spieler, damit alle auf einen Blick zu sehen sind */
+        @media (max-width: 640px), (max-height: 500px) {
+            #scoreboard-modal > .glass-panel { padding: 1.2rem 1rem; } #scoreboard-modal .modal-title { margin-bottom: 1rem; font-size: 1.6rem; }
+            .score-table th { padding: .3rem .25rem !important; font-size: .68rem; letter-spacing: .02em; }
+            body .score-table td { padding: .4rem .25rem !important; font-size: .95rem; line-height: 1.3; }
+            body .score-table td:nth-child(2) { font-size: .8rem; font-weight: 600; white-space: nowrap; }
+            body .score-table td:last-child { font-size: 1.3rem; }
+            body.many .history-table { font-size: .76rem; } body.many .history-table th, body.many .history-table td { padding: .3rem .15rem; }
+            body.many .history-table th { max-width: 2.9rem; overflow: hidden; text-overflow: ellipsis; } body.many .history-table td span { display: block; line-height: 1.1; }
+        }
+        body.many .seat .seat-name { display: block; max-width: 7.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        body.many .table-card .play-tag { display: block; top: auto; bottom: 100%; left: 50%; right: auto; max-width: calc(var(--card-w) * 1.15); overflow: hidden; text-overflow: ellipsis; transform: translate(-50%, 2px); }
+        body.many .table-card .play-tag.p0 { top: 100%; bottom: auto; transform: translate(-50%, -2px); }
+
+        /* Computer: links, rechts und zwei oder drei oben */
+        @media (min-width: 1024px) and (min-height: 501px) {
+            body.many #player-1, body.many #player-3 { top: 64%; }
+            body.many #player-4, body.many #player-2, body.many #player-5 { top: .6rem; }
+            body.many #player-4 { left: calc(50% - 207px); } body.many #player-5 { left: calc(50% + 207px); }
+            body[data-players="5"] #player-4 { left: calc(50% - 112px); } body[data-players="5"] #player-5 { left: calc(50% + 112px); }
+            body.many #player-4.active-player, body.many #player-5.active-player { transform: translateX(-50%) translateY(-2px) scale(1.04) !important; }
+        }
+
+        @media (min-width: 1024px) and (max-height: 880px) { body.many #player-2 .mini-hand, body.many #player-4 .mini-hand, body.many #player-5 .mini-hand { display: none; } }
+        @media (min-width: 1024px) and (min-height: 501px) and (max-height: 760px) { body.many #player-1, body.many #player-3 { top: 76%; } }
+
+        /* Handy und Tablet: alle Mitspieler in einer Reihe, damit die Karten Platz haben */
+        @media (max-width: 1023px), (max-height: 500px) {
+            body.many #seat-ring { position: absolute; z-index: 12; top: .25rem; left: .3rem; right: .3rem; display: flex; justify-content: center; gap: .25rem; }
+            body.many #seat-ring .seat { position: relative; inset: auto; flex: 1 1 0; width: auto; min-width: 0; max-width: 8.6rem; padding: .3rem .15rem .25rem !important; border-radius: .85rem; text-align: center; transform: none !important; }
+            body.many #seat-ring .seat.active-player { transform: scale(1.05) !important; }
+            body.many #seat-ring .seat-row { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: .15rem .25rem; }
+            body.many #seat-ring .seat-row > div:last-child { display: contents; }
+            body.many #seat-ring .seat-name { grid-area: 1 / 1 / 2 / 3; width: 100%; max-width: 100%; min-width: 0; font-size: .74rem; line-height: 1.25; }
+            body.many #seat-ring .avatar { grid-area: 2 / 1; width: 23px; height: 23px; border-radius: 7px; border-width: 1px; }
+            body.many #seat-ring .seat-stats { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; }
+            body.many #seat-ring .chip { padding: 0; border: 0; background: none; font-size: .64rem; line-height: 1.3; }
+            body.many #seat-ring .mini-hand { display: none; }
+            body.many #table-info { width: 6.2rem; }
+            body.many #trump-area { width: 6.2rem; }
+            body.many #trump-area .lead-suit { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .25rem; min-height: 2.5em; margin-top: .3rem; font-size: .68rem; line-height: 1.25; text-align: center; }
+        }
+        @media (max-width: 1023px) and (min-height: 501px) {
+            body.many #table-info, body.many #trump-area { top: 4.6rem; }
+            body.many .table-card .play-tag { top: 100%; bottom: auto; transform: translate(-50%, -3px); font-size: .66rem; padding: 0 .4rem; }
+            body.many .tight .table-card .play-tag { top: auto; bottom: 0; transform: translate(-50%, 0); font-size: .6rem; padding: 0 .25rem; }
+        }
+        @media (max-width: 640px) and (min-height: 501px) and (max-height: 600px) { body.many #table-info, body.many #trump-area { top: 4.2rem; } }
+        @media (max-width: 349px) { body.many #seat-ring .avatar { display: none; } body.many #seat-ring .seat-stats { grid-area: 2 / 1 / 3 / 3; align-items: center; } }
+        @media (min-width: 641px) and (max-width: 1023px) and (min-height: 501px) {
+            body.many #seat-ring { left: 1rem; right: 1rem; gap: .5rem; }
+            body.many #seat-ring .seat-name { font-size: .9rem; } body.many #seat-ring .chip { font-size: .76rem; } body.many #seat-ring .avatar { width: 36px; height: 36px; border-radius: 10px; }
+            body.many #table-info, body.many #trump-area { top: 5.9rem; width: 7.4rem; }
+        }
+        @media (max-height: 500px) {
+            body.many #seat-ring { left: 7.2rem; right: 7.6rem; } body.many #seat-ring .avatar { width: 26px; height: 26px; }
+            body.many #table-info { flex-direction: column; }
+            body.many #trump-area { width: 6.6rem; gap: .3rem; } body.many #trump-area .lead-suit { width: 3rem; min-height: 0; margin: 0; font-size: .6rem; }
+            body.many .table-card .play-tag { font-size: .6rem; padding: 0 .35rem; } body.many .table-card .play-tag.p0 { display: none; }
+        }
+
     </style>
     <!-- Fertig gebautes Tailwind. Nach dem Stylesheet oben, wie zuvor beim Laden im Browser. Neu bauen: siehe README -->
     <link rel="stylesheet" href="assets/tailwind.css">
@@ -796,6 +863,7 @@
                     <div id="join-msg" class="text-sm mt-3 hidden" role="status"></div>
                     <button type="button" id="invite-btn" onclick="joinRoom()" class="app-button w-full rounded-xl py-3 font-bold text-lg">Mitspielen →</button>
                     <div class="lobby-options">
+                        <label>Spieler<select id="table-size" class="rounded-lg px-3 py-2"><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
                         <label>Runden<select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label>
                         <label>Bot-Stärke<select id="bot-level" class="rounded-lg px-3 py-2"><option value="leicht">Leicht</option><option value="mittel" selected>Mittel</option><option value="schwer">Schwer</option></select></label>
                         <label>Schnellmodus<input id="fast-mode" type="checkbox" class="toggle"></label>
@@ -806,7 +874,7 @@
                 </section>
                 <div class="grid gap-4 sm:gap-5">
                     <section class="lobby-box rounded-2xl p-4 sm:p-5">
-                        <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Mit Freunden <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/4 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
+                        <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Mit Freunden <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/6 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                         <div id="lobby-slots" class="grid"></div>
                         <p id="offline-hint" class="hidden text-sm mt-3" style="color:var(--gold)">Du bist gerade offline. Gegen Bots kannst du trotzdem spielen.</p>
                         <div class="room-row mt-4"><span class="lobby-muted">Raumcode</span><span class="room-code font-bold text-amber-300">WIZ-····</span><button id="copy-code-btn" type="button" onclick="copyRoomCode()" class="lobby-action" aria-label="Code kopieren">📋 Kopieren</button></div>
@@ -868,22 +936,28 @@
             <div id="lead-suit" class="lead-suit hidden" aria-live="polite"></div>
         </div>
 
-        <!-- Bot 2 (Top) -->
-        <div id="player-2" class="seat bot-indicator absolute top-1 sm:top-5 left-1/2 glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateX(-50%)">
-            <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#c4b5fd,#6d28d9)">O</div><div><span class="seat-name font-bold">Bot Oben</span>
-            <div class="seat-stats"><span class="chip">Tipp <b id="bid-2">-</b></span><span class="chip">Stiche <b id="tricks-2">0</b></span></div></div></div>
-        </div>
-
-        <!-- Bot 1 (Left) -->
+        <!-- Mitspieler im Uhrzeigersinn: links, oben links, oben, oben rechts, rechts. Zu viert gibt es nur links, oben und rechts. -->
+        <div id="seat-ring">
         <div id="player-1" class="seat bot-indicator absolute top-1/2 left-2 sm:left-8 glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateY(-50%)">
             <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#5eead4,#0f766e)">L</div><div><span class="seat-name font-bold">Bot Links</span>
             <div class="seat-stats"><span class="chip">Tipp <b id="bid-1">-</b></span><span class="chip">Stiche <b id="tricks-1">0</b></span></div></div></div>
         </div>
-
-        <!-- Bot 3 (Right) -->
+        <div id="player-4" class="seat bot-indicator absolute glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateX(-50%)">
+            <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#fcd34d,#b45309)">O</div><div><span class="seat-name font-bold">Bot oben links</span>
+            <div class="seat-stats"><span class="chip">Tipp <b id="bid-4">-</b></span><span class="chip">Stiche <b id="tricks-4">0</b></span></div></div></div>
+        </div>
+        <div id="player-2" class="seat bot-indicator absolute top-1 sm:top-5 left-1/2 glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateX(-50%)">
+            <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#c4b5fd,#6d28d9)">O</div><div><span class="seat-name font-bold">Bot Oben</span>
+            <div class="seat-stats"><span class="chip">Tipp <b id="bid-2">-</b></span><span class="chip">Stiche <b id="tricks-2">0</b></span></div></div></div>
+        </div>
+        <div id="player-5" class="seat bot-indicator absolute glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateX(-50%)">
+            <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#93c5fd,#1d4ed8)">O</div><div><span class="seat-name font-bold">Bot oben rechts</span>
+            <div class="seat-stats"><span class="chip">Tipp <b id="bid-5">-</b></span><span class="chip">Stiche <b id="tricks-5">0</b></span></div></div></div>
+        </div>
         <div id="player-3" class="seat bot-indicator absolute top-1/2 right-2 sm:right-8 glass-panel px-3 py-2 rounded-2xl z-10" style="transform:translateY(-50%)">
             <div class="seat-row"><div class="avatar" style="background:linear-gradient(135deg,#f9a8d4,#be185d)">R</div><div><span class="seat-name font-bold">Bot Rechts</span>
             <div class="seat-stats"><span class="chip">Tipp <b id="bid-3">-</b></span><span class="chip">Stiche <b id="tricks-3">0</b></span></div></div></div>
+        </div>
         </div>
 
         <!-- Center Table (Gespielte Karten) -->
@@ -938,8 +1012,9 @@
         <div class="glass-panel p-6 sm:p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
             <h2 class="text-2xl sm:text-3xl font-bold mb-4 modal-title text-center">So wird gespielt</h2>
             <ul class="rules-list">
+                <li><b>Spieler:</b> Ihr spielt zu viert, zu fünft oder zu sechst. Freie Plätze übernehmen Bots.</li>
                 <li><b>Karten:</b> 60 Karten – vier Farben mit den Werten 1 bis 13, dazu 4 Zauberer und 4 Narren.</li>
-                <li><b>Runden:</b> In Runde 1 bekommt jeder eine Karte, in Runde 2 zwei und so weiter. Danach wird eine Karte als Trumpf aufgedeckt.</li>
+                <li><b>Runden:</b> In Runde 1 bekommt jeder eine Karte, in Runde 2 zwei und so weiter. Danach wird eine Karte als Trumpf aufgedeckt. Zu viert gibt es bis zu 15 Runden, zu fünft 12 und zu sechst 10.</li>
                 <li><b>Tipp:</b> Bevor gespielt wird, sagt jeder voraus, wie viele Stiche er in dieser Runde holt.</li>
                 <li><b>Stiche:</b> Die angespielte Farbe muss bedient werden. Zauberer und Narren darfst du immer spielen.</li>
                 <li><b>Wer gewinnt:</b> Der erste Zauberer gewinnt den Stich, sonst der höchste Trumpf, sonst die höchste Karte der angespielten Farbe. Narren verlieren immer.</li>
@@ -1023,7 +1098,7 @@
         
         let gameState = {
             round: 1,
-            maxRounds: 15, // 60 Karten / 4 Spieler
+            maxRounds: 15, // 60 Karten geteilt durch die Spielerzahl
             deck: [],
             players: [
                 { id: 0, name: 'Du', kind: 'local', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 },
@@ -1290,7 +1365,7 @@
             { id: 'fuenf', icon: '⚡', name: 'Stichjäger', text: '5 oder mehr Stiche richtig getippt' },
             { id: 'sieg', icon: '🏆', name: 'Erster Sieg', text: 'Gewinne ein Spiel', goal: 1, val: s => s.wins },
             { id: 'siege10', icon: '👑', name: 'Seriensieger', text: 'Gewinne 10 Spiele', goal: 10, val: s => s.wins },
-            { id: 'schwer', icon: '🐉', name: 'Drachenbezwinger', text: 'Gewinne gegen 3 schwere Bots, ab 5 Runden', goal: 1, val: s => s.hardWins },
+            { id: 'schwer', icon: '🐉', name: 'Drachenbezwinger', text: 'Gewinne allein gegen schwere Bots, ab 5 Runden', goal: 1, val: s => s.hardWins },
             { id: 'punkte200', icon: '💎', name: 'Schatzkammer', text: '200 Punkte in einem Spiel', goal: 200, val: s => s.bestScore || 0 },
             { id: 'perfekt', icon: '🌟', name: 'Makellos', text: 'Alle Tipps richtig in einem Spiel ab 5 Runden' },
             { id: 'aufholen', icon: '🚀', name: 'Aufholjagd', text: 'Zur Halbzeit Letzter und trotzdem gewonnen, ab 5 Runden' }
@@ -1363,7 +1438,7 @@
                 wonGame = won;
                 if (won) {
                     s.wins++;
-                    if (long && d.level === 'schwer' && d.bots === 3) s.hardWins++;
+                    if (long && d.level === 'schwer' && d.bots === d.rows.length - 1) s.hardWins++;
                     const half = h.find(x => x.round === Math.floor(d.maxRounds / 2));
                     if (long && half && half.rows.every((x, i) => i === seat || x.score > half.rows[seat].score)) earned.add('aufholen');
                 }
@@ -1459,7 +1534,7 @@
             try { localStorage.setItem('mw-face', myFace); } catch (e) {}
             renderFacePicker(); toggleFaces(); announceMe();
         }
-        const helloMsg = () => ({ type: 'hello', name: getPlayerName(), token: myToken(), face: myFace });
+        const helloMsg = () => ({ type: 'hello', v: PROTOCOL, name: getPlayerName(), token: myToken(), face: myFace });
         function announceMe() {
             if (net.isHost) publishLobby();
             else if (net.hostConn?.open) net.hostConn.send(helloMsg());
@@ -1468,7 +1543,10 @@
         // ================= Multiplayer (PeerJS, Host-gesteuert) =================
         // Der Host führt das Spiel; Gäste spiegeln die Ereignisse und schicken nur ihre Entscheidungen.
         const PEER_PREFIX = 'mystic-wizard-v1-';
-        const BOT_NAMES = ['Bot Luna', 'Bot Noah', 'Bot Mira'];
+        const PROTOCOL = 2;                                           // Seit 2 kann ein Raum mehr als 4 Spieler haben
+        const MIN_PLAYERS = 4, MAX_PLAYERS = 6;                       // Bots füllen auf mindestens 4 auf, Menschen passen bis zu 6 hinein
+        const roundLimit = n => Math.floor(60 / n);                   // 60 Karten: zu viert 15 Runden, zu fünft 12, zu sechst 10
+        const BOT_NAMES = ['Bot Luna', 'Bot Noah', 'Bot Mira', 'Bot Finn', 'Bot Ida'];
         const SUIT_NAMES = { blue: 'Blau', green: 'Grün', red: 'Rot', yellow: 'Gelb' };
         const net = { peer: null, isHost: true, joined: false, hostConn: null, guests: new Map(), mySeat: 0, started: false, pending: {}, code: '', askSeq: 0, askId: null, left: new Map() };
         const RETURN_GRACE = 12000;                                   // so lange wartet das Spiel auf einen verschwundenen Mitspieler
@@ -1485,8 +1563,14 @@
             return t;
         }
         let lobbyState = { seats: [], rounds: 15 };
+        const lobbyPick = { size: MIN_PLAYERS, rounds: 15 };          // Auswahl des Hosts; kommen mehr Freunde, wächst der Tisch von selbst
+        const tableSize = () => gameState.tutorial ? MIN_PLAYERS : Math.min(MAX_PLAYERS, Math.max(lobbyPick.size, net.guests.size + 1));
 
-        const pos = seat => (seat - net.mySeat + 4) % 4;              // Sitz → Bildschirmposition (0 = unten)
+        // Plätze auf dem Bildschirm im Uhrzeigersinn: 0 unten (du), 1 links, 4 oben links, 2 oben, 5 oben rechts, 3 rechts
+        const PLACES = { 4: [0, 1, 2, 3], 5: [0, 1, 4, 5, 3], 6: [0, 1, 4, 2, 5, 3] };
+        const seatCount = () => gameState.players.length;
+        const nextSeat = (seat, step = 1) => (seat + step) % seatCount();
+        const pos = seat => (PLACES[seatCount()] || PLACES[4])[(seat - net.mySeat + seatCount()) % seatCount()]; // Sitz → Bildschirmposition
         const me = () => gameState.players[net.mySeat];
         const hostPeerId = code => PEER_PREFIX + code.toLowerCase();
         const speed = () => document.getElementById('fast-mode')?.checked ? 0.45 : 1;
@@ -1617,9 +1701,9 @@
                     }
                 }
                 if (net.started) return reject('In diesem Raum läuft bereits ein Spiel.');
-                const used = new Set([...net.guests.values()].map(g => g.seat));
-                const seat = [1, 2, 3].find(s => !used.has(s));
-                if (!seat) return reject('Der Raum ist voll (4 Spieler).');
+                if (!(msg.v >= PROTOCOL)) return reject('Es gibt eine neue Version des Spiels. Bitte lade die Seite neu und tritt dann noch einmal bei.');
+                if (net.guests.size + 1 >= MAX_PLAYERS) return reject(`Der Raum ist voll (${MAX_PLAYERS} Spieler).`);
+                const seat = net.guests.size + 1; // in der Lobby sitzen alle lückenlos nebeneinander
                 net.guests.set(conn.peer, { conn, seat, name, face, token, last: Date.now() });
                 conn.send({ type: 'welcome', data: { seat, code: net.code } });
                 publishLobby();
@@ -1641,7 +1725,11 @@
             if (!g) return;
             net.guests.delete(peerId);
             try { g.conn.close(); } catch (e) {}
-            if (!net.started) { publishLobby(); return; }
+            if (!net.started) {
+                [...net.guests.values()].sort((a, b) => a.seat - b.seat).forEach((x, i) => { x.seat = i + 1; }); // aufrücken
+                publishLobby();
+                return;
+            }
             const p = gameState.players[g.seat];
             p.kind = 'bot'; p.leftAt = Date.now();
             p.name = `${g.name} (Bot)`;
@@ -1653,9 +1741,9 @@
         }
 
         function computeLobby() {
-            const seats = [{ name: getPlayerName() || 'Host', kind: 'host', face: myFace }, null, null, null];
+            const n = tableSize(), seats = [{ name: getPlayerName() || 'Host', kind: 'host', face: myFace }, ...Array(n - 1).fill(null)];
             for (const g of net.guests.values()) seats[g.seat] = { name: g.name, kind: 'guest', face: g.face };
-            return { seats, rounds: Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10), level: botLevel() };
+            return { seats, max: MAX_PLAYERS, rounds: Math.min(lobbyPick.rounds, roundLimit(n)), level: botLevel() };
         }
         function publishLobby() {
             if (!net.isHost) return;
@@ -1664,6 +1752,12 @@
             sendAll({ type: 'lobby', data: lobbyState });
         }
 
+        // Runden zur Auswahl: so viele, wie die 60 Karten hergeben
+        function fillRounds(n, value) {
+            const sel = document.getElementById('rounds-count'), list = [...new Set([1, 5, 10, 15].map(r => Math.min(r, roundLimit(n))))];
+            if ([...sel.options].map(o => o.value).join() !== list.join()) sel.innerHTML = list.map(r => `<option value="${r}">${r}</option>`).join('');
+            sel.value = String(value);
+        }
         function renderLobby() {
             const box = document.getElementById('lobby-slots');
             if (!box) return;
@@ -1674,19 +1768,25 @@
                 const role = (s.kind === 'host' ? 'Host' : 'Gast') + (i === net.mySeat ? ' · Du' : '');
                 return `<div class="player-slot ready rounded-2xl p-4 flex items-center gap-3"><div class="avatar" style="${faceStyle(s.face)}">${faceSvg(s.face)}</div><div class="flex-1 min-w-0"><div class="font-bold truncate">${esc(s.name)}</div><div class="lobby-muted">${role}</div></div></div>`;
             }).join('');
-            document.getElementById('lobby-count').textContent = `(${n}/4 Spieler)`;
+            const size = lobbyState.seats.length, max = lobbyState.max || size, open = max - n;
+            if (max > size || size > MIN_PLAYERS) box.insertAdjacentHTML('beforeend', `<p class="slot-more lobby-muted">${!open ? `Der Raum ist voll: ${max} von ${max} dabei.` : n === 1 ? `Bis zu ${open} Freunde können mitspielen.` : open === 1 ? 'Noch 1 Freund kann dazukommen.' : `Noch ${open} Freunde können dazukommen.`}</p>`);
+            document.getElementById('lobby-count').textContent = `(${n}/${max} Spieler)`;
+            const table = document.getElementById('table-size');
+            table.value = String(size);
+            [...table.options].forEach(o => { o.disabled = net.isHost && Number(o.value) < n; });
+            fillRounds(size, lobbyState.rounds);
             const rounds = document.getElementById('rounds-count');
             const level = document.getElementById('bot-level');
             const start = document.getElementById('start-btn');
             const hint = document.getElementById('start-hint');
             const badge = document.getElementById('lobby-badge');
             if (net.isHost) {
-                rounds.disabled = false; level.disabled = false;
+                rounds.disabled = false; level.disabled = false; table.disabled = false;
                 start.disabled = false; start.textContent = 'Spiel starten →';
-                hint.textContent = n < 4 ? `Freie Plätze (${4 - n}) werden mit Bots besetzt.` : 'Alle Plätze sind besetzt.';
+                hint.textContent = n < size ? `Freie Plätze (${size - n}) werden mit Bots besetzt.` : 'Alle Plätze sind besetzt.';
                 badge.textContent = n > 1 ? 'Du bist Host' : 'Dein Raum';
             } else {
-                rounds.value = String(lobbyState.rounds); rounds.disabled = true;
+                rounds.disabled = true; table.disabled = true;
                 level.value = BOT_LEVELS[lobbyState.level] ? lobbyState.level : 'mittel'; level.disabled = true;
                 start.disabled = true; start.textContent = 'Warte auf den Host…';
                 hint.textContent = 'Der Host startet das Spiel.';
@@ -1695,6 +1795,11 @@
         }
 
         // ---------- Gast ----------
+        // Wer über einen Einladungslink kommt, wartet auf den Host. Der ist oft noch in WhatsApp, dann steht seine Seite still.
+        const WAIT_FOR_HOST = 90000;
+        const invite = { code: '', until: 0 };
+        const WAIT_TEXT = 'Der Host ist gerade nicht erreichbar. Ich versuche es weiter…';
+        const hostWanted = code => rejoinPending(code) || (invite.code === code && Date.now() < invite.until);
         function joinRoom(codeArg) {
             const input = document.getElementById('join-room-code');
             const requested = String(codeArg || input?.value || '').trim().toUpperCase();
@@ -1703,21 +1808,25 @@
             if (!requireName()) return;
             if (!window.Peer) { showJoinMsg('Online-Modus ist gerade nicht verfügbar.'); return; }
             document.body.classList.remove('invited');
-            showJoinMsg(rejoinPending(requested) ? 'Verbindung verloren. Du kommst gleich zurück ins Spiel…' : 'Verbinde…', 'info');
+            const waiting = invite.code === requested && invite.until > 0;
+            if (invite.code === requested && !waiting) invite.until = Date.now() + WAIT_FOR_HOST;
+            showJoinMsg(rejoinPending(requested) ? 'Verbindung verloren. Ich verbinde dich wieder…' : waiting ? WAIT_TEXT : 'Verbinde…', 'info');
             setNet('wait', 'Verbinde…');
             destroyPeer();
             net.isHost = false; net.started = false; net.guests.clear();
             const peer = net.peer = new Peer({ debug: 0 });
             let settled = false;
             const fail = (text, final) => {
-                if (settled) return;
+                if (settled || peer !== net.peer) return; // dieser Versuch ist schon überholt
                 settled = true; clearTimeout(timer);
-                if (!final && rejoinPending(requested)) {
+                if (!final && hostWanted(requested)) {
                     destroyPeer();
-                    showJoinMsg('Der Host ist gerade nicht erreichbar. Ich versuche es weiter…', 'info');
+                    showJoinMsg(WAIT_TEXT, 'info');
                     setTimeout(() => { if (!net.isHost && !net.joined) joinRoom(requested); }, 2500);
                     return;
                 }
+                if (invite.code === requested && !final) text = 'Der Host ist gerade nicht da. Er muss das Spiel offen haben. Tippe dann noch einmal auf den Einladungslink.';
+                invite.code = '';
                 startHosting();
                 let lost = false;
                 try { lost = !final && !!sessionStorage.getItem('mw-rejoin'); sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
@@ -1738,7 +1847,7 @@
                     if (msg.type === 'ping') { conn.send({ type: 'pong' }); return; }
                     if (msg.type === 'bye') { onHostLost(true); return; }
                     if (msg.type === 'welcome') {
-                        settled = true; clearTimeout(timer);
+                        settled = true; clearTimeout(timer); invite.code = '';
                         try { sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
                         net.joined = true; net.lastHost = Date.now(); net.mySeat = msg.data.seat; net.code = requested;
                         document.querySelector('.room-code').textContent = requested;
@@ -1750,11 +1859,11 @@
                         fail(msg.reason || 'Beitritt nicht möglich.', true);
                     } else handleHostMessage(msg);
                 });
-                conn.on('close', () => onHostLost());
+                conn.on('close', () => { if (conn === net.hostConn) onHostLost(); });
             });
         }
 
-        // Nach einem Abbruch mitten im Spiel (z. B. kurz die App gewechselt) 90 s lang von selbst zurückkehren
+        // Nach einem Abbruch im Spiel oder in der Lobby (z. B. kurz die App gewechselt) 90 s lang von selbst zurückkehren
         function rejoinPending(code) {
             try { const j = JSON.parse(sessionStorage.getItem('mw-rejoin')); return !!j && j.code === code && Date.now() < j.until; } catch (e) { return false; }
         }
@@ -1762,9 +1871,9 @@
             if (!net.joined) return;
             net.joined = false;
             if (net.leaving || net.endPhase) { location.href = location.pathname; return; }
-            if (closedByHost !== true && net.started) {
+            if (closedByHost !== true) {
                 try {
-                    sessionStorage.setItem('mw-rejoin', JSON.stringify({ code: net.code, until: Date.now() + 90000 }));
+                    sessionStorage.setItem('mw-rejoin', JSON.stringify({ code: net.code, until: Date.now() + WAIT_FOR_HOST }));
                     location.href = `${location.pathname}?room=${net.code}`;
                     return;
                 } catch (e) {}
@@ -1774,7 +1883,11 @@
         }
 
         async function handleHostMessage(msg) {
-            if (msg.type === 'lobby') { lobbyState = msg.data; renderLobby(); }
+            if (msg.type === 'lobby') {
+                lobbyState = msg.data;
+                if (Number.isInteger(msg.data.you) && !net.started) net.mySeat = msg.data.you; // jemand ist gegangen, die anderen rücken auf
+                renderLobby();
+            }
             else if (msg.type === 'start') onStart(msg.data);
             else if (msg.type === 'resync') applyResync(msg.data);
             else if (msg.type === 'ev') applyEvent(msg.ev, msg.data);
@@ -1842,6 +1955,7 @@
             d.bids.forEach((b, i) => { if (b >= 0) applyEvent('bid', { seat: i, bid: b }); });
             d.tricks.forEach((t, i) => { gameState.players[i].tricks = t; document.getElementById(`tricks-${pos(i)}`).innerText = t; });
             gameState.quietFx = true; // nach einem Neuverbinden keine alten Effekte abspielen
+            renderTableInfo(); planTable();
             (d.trick || []).forEach(t => applyEvent('play', { seat: t.playerIndex, card: t.card }));
             gameState.quietFx = false;
             gameState.phase = d.phase;
@@ -1870,7 +1984,7 @@
             const b = document.createElement('div');
             b.className = 'reaction-bubble';
             b.textContent = emoji;
-            const dir = pos(seat) === 2 ? 1 : -1; // oberer Platz: nach unten, sonst wird die Blase abgeschnitten
+            const place = pos(seat), dir = place === 2 || (seatCount() > 4 && place && el.getBoundingClientRect().top < 260) ? 1 : -1; // obere Plätze: nach unten, sonst wird die Blase abgeschnitten
             if (dir > 0) b.style.top = '70%';
             el.appendChild(b);
             const anim = b.animate([
@@ -1908,8 +2022,9 @@
                 try { if (g.conn.open) g.conn.send(sanitize(msg, g.seat)); } catch (e) {}
             }
         }
-        // Jeder Gast bekommt nur seine eigenen Handkarten.
+        // Jeder Gast bekommt nur seine eigenen Handkarten. In der Lobby erfährt er seinen Platz.
         function sanitize(msg, seat) {
+            if (msg.type === 'lobby') return { ...msg, data: { ...msg.data, you: seat } };
             if (msg.type === 'ev' && msg.ev === 'round') return { ...msg, data: { ...msg.data, hands: { [seat]: msg.data.hands[seat] } } };
             return msg;
         }
@@ -1946,8 +2061,8 @@
                     if (d.round === 1) gameState.history = [];
                     gameState.phase = 'init'; gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     gameState.trumpCard = null; gameState.trumpSuit = null;
-                    gameState.seen = []; gameState.voids = [{}, {}, {}, {}];
-                    gameState.left = [d.round, d.round, d.round, d.round]; gameState.lastTrick = null;
+                    gameState.seen = []; gameState.voids = gameState.players.map(() => ({}));
+                    gameState.left = gameState.players.map(() => d.round); gameState.lastTrick = null;
                     document.getElementById('scoreboard-modal').classList.add('hidden');
                     document.getElementById('ui-round').innerText = `${d.round}/${d.maxRounds}`;
                     document.getElementById('trick-zone').innerHTML = '';
@@ -2005,6 +2120,7 @@
                 case 'clearTrick':
                     gameState.currentTrick = []; gameState.leadSuit = null; updateLeadSuit();
                     document.getElementById('trick-zone').innerHTML = '';
+                    planTable();
                     break;
                 case 'play': {
                     const p = gameState.players[d.seat];
@@ -2043,11 +2159,11 @@
                         ], { duration: 750, easing: 'ease-in-out' });
                     }
                     setTimeout(() => {
-                        const off = SEAT_OFFSETS[pos(d.seat)];
+                        const to = seatDir(pos(d.seat));
                         tableCards.forEach((c, i) => {
                             c.animate([
                                 { transform: c.style.transform, opacity: 1 },
-                                { transform: `translate(-50%,-50%) translate(${off.x * 2.4}px, ${off.y * 2.4}px) scale(.45) rotate(${i * 8}deg)`, opacity: 0 }
+                                { transform: `translate(-50%,-50%) translate(${to.x * .6}px, ${to.y * .6}px) scale(.45) rotate(${i * 8}deg)`, opacity: 0 }
                             ], { duration: reduceMotion ? 1 : 520, delay: i * 40, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
                         });
                     }, d.wait || 900);
@@ -2088,9 +2204,10 @@
             const bids = gameState.players.map(p => p.bid).filter(b => b >= 0), sum = bids.reduce((a, b) => a + b, 0), diff = sum - gameState.round;
             const box = document.getElementById('bid-sum');
             box.classList.toggle('hidden', !bids.length);
-            box.classList.toggle('over', bids.length === 4 && diff > 0);
-            box.classList.toggle('under', bids.length === 4 && diff < 0);
-            box.innerHTML = `Angesagt <b>${sum} von ${gameState.round}</b>` + (bids.length < 4 ? '' : `<em>${diff > 0 ? `${diff} zu viel` : diff < 0 ? `${-diff} übrig` : 'geht genau auf'}</em>`);
+            const all = bids.length === seatCount();
+            box.classList.toggle('over', all && diff > 0);
+            box.classList.toggle('under', all && diff < 0);
+            box.innerHTML = `Angesagt <b>${sum} von ${gameState.round}</b>` + (!all ? '' : `<em>${diff > 0 ? `${diff} zu viel` : diff < 0 ? `${-diff} übrig` : 'geht genau auf'}</em>`);
             document.getElementById('last-trick-btn').classList.toggle('hidden', !gameState.lastTrick);
         }
         // Verdeckte Karten der Gegner als kleiner Fächer
@@ -2194,7 +2311,12 @@
 
         // ---------- Spielstart ----------
         function enterArena() {
-            if (!net.isHost) return;
+            if (!net.isHost) {
+                if (net.joined) return;
+                invite.code = ''; // wartet noch auf einen Host und möchte lieber allein anfangen
+                try { sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
+                startHosting(); showJoinMsg('');
+            }
             const name = gameState.tutorial ? getPlayerName() || 'Du' : requireName();
             if (!name) return;
             const seats = computeLobby().seats;
@@ -2260,6 +2382,8 @@
                 gameState.players = roster.map((r, i) => ({ id: i, name: r.name, face: validFace(r.face, i), kind: i === seat ? 'local' : r.bot ? 'bot' : 'remote', hand: [], tricks: 0, bid: -1, score: 0, roundScore: 0 }));
                 setStatus('Das Spiel beginnt…');
             }
+            document.body.dataset.players = seatCount();
+            document.body.classList.toggle('many', seatCount() > 4);
             applySeatNames();
             document.getElementById('lobby-screen').classList.add('hidden');
             suppressAdOverlays();
@@ -2354,19 +2478,19 @@
         async function startGame() {
             gameState.round = 1;
             const selectedRounds = Number.parseInt(document.getElementById('rounds-count')?.value || '15', 10);
-            gameState.maxRounds = Number.isFinite(selectedRounds) ? Math.min(15, Math.max(1, selectedRounds)) : 15;
+            gameState.maxRounds = Number.isFinite(selectedRounds) ? Math.min(roundLimit(seatCount()), Math.max(1, selectedRounds)) : roundLimit(seatCount());
             if (gameState.tutorial) gameState.maxRounds = 3;
             gameState.players.forEach(p => p.score = 0);
-            gameState.dealerIndex = 3; // Spieler 0 beginnt in Runde 1
+            gameState.dealerIndex = seatCount() - 1; // der Host gibt in Runde 1, sein linker Nachbar fängt an
             await startRound();
         }
 
         async function startRound() {
-            gameState.dealerIndex = (gameState.dealerIndex + 1) % 4;
+            gameState.dealerIndex = nextSeat(gameState.dealerIndex);
             initDeck();
-            const hands = { 0: [], 1: [], 2: [], 3: [] };
+            const hands = Object.fromEntries(gameState.players.map((p, i) => [i, []]));
             for (let i = 0; i < gameState.round; i++) {
-                for (let p = 0; p < 4; p++) hands[(gameState.dealerIndex + 1 + p) % 4].push(gameState.deck.pop());
+                for (let p = 1; p <= seatCount(); p++) hands[nextSeat(gameState.dealerIndex, p)].push(gameState.deck.pop());
             }
             emit('round', { round: gameState.round, maxRounds: gameState.maxRounds, dealer: gameState.dealerIndex, hands, scores: gameState.players.map(p => p.score) });
             await delay(400);
@@ -2397,8 +2521,8 @@
 
         async function runBiddingPhase() {
             emit('phase', { phase: 'bidding' });
-            for (let i = 0; i < 4; i++) {
-                const s = (gameState.dealerIndex + 1 + i) % 4;
+            for (let i = 1; i <= seatCount(); i++) {
+                const s = nextSeat(gameState.dealerIndex, i);
                 emit('active', { seat: s });
                 emit('status', { text: `${gameState.players[s].name} überlegt...`, seat: s, me: 'Gib deinen Stich-Tipp ab!' });
                 const bid = await decide(s, 'bid');
@@ -2409,16 +2533,16 @@
 
         async function runTrickPhase() {
             emit('phase', { phase: 'playing' });
-            let first = (gameState.dealerIndex + 1) % 4;
+            let first = nextSeat(gameState.dealerIndex);
             for (let trick = 0; trick < gameState.round; trick++) {
                 emit('clearTrick', {});
                 let cur = first;
-                for (let i = 0; i < 4; i++) {
+                for (let i = 0; i < seatCount(); i++) {
                     emit('active', { seat: cur });
                     emit('status', { text: `${gameState.players[cur].name} spielt...`, seat: cur, me: 'Du bist dran. Spiele eine Karte.' });
                     const card = await decide(cur, 'play');
                     emit('play', { seat: cur, card });
-                    cur = (cur + 1) % 4;
+                    cur = nextSeat(cur);
                 }
                 emit('active', { seat: -1 });
                 emit('status', { text: 'Stich wird ausgewertet...' });
@@ -2537,7 +2661,7 @@
             if (!lead || lead === 'W' || !hand.some(c => c.s === lead && c.v > 0 && c.v < 14)) return hand;
             return hand.filter(c => c.s === lead || c.v === 0 || c.v === 14);
         }
-        function simPick(hand, best, count, lead, trump, need) {
+        function simPick(hand, best, count, lead, trump, need, last) {
             const valid = simValid(hand, lead);
             let lo = null, hi = null, winLo = null, winHi = null, winSafe = null, loseHi = null;
             for (const c of valid) {
@@ -2551,21 +2675,21 @@
                 } else if (count && (!loseHi || p > loseHi.p)) loseHi = { c, p };
             }
             if (!count) return (need > 0 ? hi : lo).c;
-            if (need > 0) return (!winLo ? lo : count === 3 ? winLo : winSafe || winHi).c;
+            if (need > 0) return (!winLo ? lo : last ? winLo : winSafe || winHi).c;
             return (loseHi || hi).c;
         }
         // Spielt eine Runde zu Ende; st wird dabei verändert
         function simPlayout(st, trump, bids) {
-            const { hands, tricks } = st;
+            const { hands, tricks } = st, n = hands.length;
             let { seat, best, bestSeat, count, lead } = st;
             while (count || hands[seat].length) {
-                while (count < 4) {
-                    const c = st.first || simPick(hands[seat], best, count, lead, trump, bids[seat] - tricks[seat]);
+                while (count < n) {
+                    const c = st.first || simPick(hands[seat], best, count, lead, trump, bids[seat] - tricks[seat], count === n - 1);
                     st.first = null;
                     hands[seat].splice(hands[seat].indexOf(c), 1);
                     if (simBeats(c, best, trump)) { best = c; bestSeat = seat; }
                     lead = simLead(lead, c);
-                    count++; seat = (seat + 1) % 4;
+                    count++; seat = (seat + 1) % n;
                 }
                 tricks[bestSeat]++; seat = bestSeat;
                 best = null; count = 0; lead = null;
@@ -2578,10 +2702,10 @@
             for (let tries = 0; ; tries++) {
                 const pool = [...unseen];
                 for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-                const hands = [[], [], [], []];
+                const hands = sizes.map(() => []);
                 hands[seat] = [...mine];
                 let ok = true;
-                for (let s = 0; s < 4 && ok; s++) {
+                for (let s = 0; s < sizes.length && ok; s++) {
                     if (s === seat) continue;
                     for (let i = pool.length - 1; i >= 0 && hands[s].length < sizes[s]; i--) {
                         const c = pool[i];
@@ -2616,7 +2740,7 @@
                 const base = gameState.players.map((p, s) => p.bid >= 0 ? p.bid : s === seat ? 0 : Math.round(expectedTricks(deal[s].map(c => ({ suit: c.s, value: c.v === 14 ? 'W' : c.v === 0 ? 'N' : c.v })))));
                 options.forEach((b, i) => {
                     const bids = [...base]; bids[seat] = b;
-                    const t = simPlayout({ hands: deal.map(h => [...h]), tricks: [0, 0, 0, 0], seat: (gameState.dealerIndex + 1) % 4, best: null, bestSeat: -1, count: 0, lead: null }, trump, bids);
+                    const t = simPlayout({ hands: deal.map(h => [...h]), tricks: sizes.map(() => 0), seat: nextSeat(gameState.dealerIndex), best: null, bestSeat: -1, count: 0, lead: null }, trump, bids);
                     sum[i] += simValue(seat, bids, t);
                 });
             });
@@ -2652,14 +2776,14 @@
 
         // Tipp: erwartete Stiche aus Zauberern, Trümpfen und hohen Karten schätzen
         function expectedTricks(hand) {
-            const trump = gameState.trumpSuit;
+            const trump = gameState.trumpSuit, crowd = 4 / Math.max(4, seatCount()); // mehr Mitspieler: dieselbe Karte gewinnt seltener
             let e = 0;
             for (const c of hand) {
                 if (c.value === 'W') { e += .95; continue; }
                 if (c.value === 'N') continue;
                 const v = parseInt(c.value, 10);
-                if (trump && c.suit === trump) e += v >= 11 ? .85 : v >= 8 ? .6 : v >= 5 ? .4 : .25;
-                else e += v === 13 ? .55 : v === 12 ? .4 : v === 11 ? .25 : v >= 9 ? .1 : 0;
+                if (trump && c.suit === trump) e += (v >= 11 ? .85 : v >= 8 ? .6 : v >= 5 ? .4 : .25) * crowd;
+                else e += (v === 13 ? .55 : v === 12 ? .4 : v === 11 ? .25 : v >= 9 ? .1 : 0) * crowd;
             }
             if (gameState.round >= 6) e *= .92; // mit vielen Karten sind hohe Nicht-Trümpfe unsicherer
             return e;
@@ -2761,7 +2885,7 @@
             if (!ls) { el.classList.add('hidden'); el.innerHTML = ''; return; }
             el.classList.remove('hidden');
             el.innerHTML = ls === 'W'
-                ? 'Angespielt: Zauberer – freie Wahl'
+                ? 'Zauberer: freie Wahl'
                 : `Angespielt: <span style="display:inline-flex;color:${SUIT_HEX[ls]}">${svgIcon(SUIT_ICONS[ls])}</span> ${SUIT_NAMES[ls]}`;
         }
 
@@ -2909,8 +3033,8 @@
         // Mitte der Karte auf dem Bildschirm, unabhängig von der laufenden Fluganimation
         function fxTarget(screenPos) {
             const box = document.getElementById('trick-zone').getBoundingClientRect(), card = document.querySelector('#trick-zone .card3d');
-            const k = tableScale(), off = SEAT_OFFSETS[screenPos];
-            return [box.left + box.width / 2 + off.x * k, box.top + box.height / 2 + off.y * k, (card?.offsetWidth || 70) / 2, (card?.offsetHeight || 105) / 2];
+            const spot = cardSpot(screenPos);
+            return [box.left + box.width / 2 + spot.x, box.top + box.height / 2 + spot.y, (card?.offsetWidth || 70) / 2, (card?.offsetHeight || 105) / 2];
         }
         function cardEffect(card, screenPos) {
             if (fxOff()) return;
@@ -2936,6 +3060,61 @@
         // Abstand der Karten von der Tischmitte
         const tableScale = () => window.innerHeight <= 500 ? .5 : window.innerWidth < 640 ? .55 : window.innerWidth < 1024 ? .8 : 1;
 
+        // Ab 5 Spielern wird der freie Raum ausgemessen: so groß wie möglich, ohne dass sich etwas verdeckt.
+        let tablePlan = null;
+        function planTable() {
+            const zone = document.getElementById('trick-zone'), n = seatCount();
+            tablePlan = null;
+            ['--card-w', '--card-h', '--card-r', '--card-fs'].forEach(v => zone.style.removeProperty(v));
+            if (n < 5 || !net.started) return;
+            const rect = id => document.getElementById(id).getBoundingClientRect(), box = zone.getBoundingClientRect();
+            const mine = rect('player-0'), ring = rect('seat-ring'), info = rect('table-info'), trump = rect('trump-area');
+            const flat = innerHeight <= 500, wide = !flat && innerWidth >= 1024, size = parseFloat(getComputedStyle(zone).getPropertyValue('--card-w')) || 70;
+            const spots = {};
+            let w, tag = 16, x = box.left + box.width / 2;
+            zone.classList.remove('tight');
+            if (wide || flat) {
+                // Computer und Handy quer: fünf Karten im Bogen, die eigene davor
+                const left = wide ? rect('player-1').right : info.right, right = wide ? rect('player-3').left : trump.left;
+                const above = wide ? document.querySelector('#player-4 .mini-hand')?.getBoundingClientRect() : null;
+                const top = Math.max(wide ? rect('player-4').bottom : ring.bottom, above?.bottom || 0) + 6, bottom = wide ? mine.top - tag - 4 : box.bottom - 2;
+                x = (left + right) / 2;
+                w = Math.max(wide ? 70 : 44, Math.min(size, (bottom - top - tag) / 2.6));
+                const a = Math.min(w * 1.07, (right - left - w - 12) / 4), up = top + tag + w * .72, down = Math.max(up + w * .5, Math.min(up + w * 1.44, bottom - w * .72));
+                const arc = n === 6 ? { 1: [-2, .2], 4: [-1, .04], 2: [0, 0], 5: [1, .04], 3: [2, .2] } : { 1: [-1.6, .2], 4: [-.54, 0], 5: [.54, 0], 3: [1.6, .2] };
+                for (const p in arc) spots[p] = [x + arc[p][0] * a, up + arc[p][1] * w];
+                spots[0] = [x, down];
+            } else {
+                // Handy und Tablet hochkant: zwei Reihen, entweder unter Ansage und Trumpf oder dazwischen
+                const bottom = mine.top - 4, fit = (top, width) => ({ top, width, w: Math.min(size, (width - 8) / 3.1, ((bottom - top) / 2 - tag) / 1.46) });
+                const best = () => [fit(Math.max(info.bottom, trump.bottom) + 4, box.width - 12), fit(ring.bottom + 4, trump.left - info.right - 8)].sort((a, b) => b.w - a.w)[0];
+                let area = best();
+                if (area.w < 44) { tag = 3; zone.classList.add('tight'); area = best(); } // sehr kleines Handy: Namen liegen auf der Karte
+                const between = area.top === ring.bottom + 4;
+                w = Math.max(40, area.w);
+                if (between) x = (info.right + trump.left) / 2;
+                const a = Math.min(w * 1.07, (area.width - w) / 2), gap = Math.min(w * 1.46 + tag + 2, (bottom - area.top) / 2), mid = (area.top + bottom) / 2 - tag / 2;
+                Object.assign(spots, { 1: [x - a, mid + gap / 2], 0: [x, mid + gap / 2], 3: [x + a, mid + gap / 2] });
+                if (n === 6) Object.assign(spots, { 4: [x - a, mid - gap / 2], 2: [x, mid - gap / 2], 5: [x + a, mid - gap / 2] });
+                else Object.assign(spots, { 4: [x - a * .56, mid - gap / 2], 5: [x + a * .56, mid - gap / 2] });
+            }
+            for (const [v, k] of [['--card-w', 1], ['--card-h', 1.5], ['--card-r', .125], ['--card-fs', .168]]) zone.style.setProperty(v, `${(w * k).toFixed(1)}px`);
+            const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+            tablePlan = Object.fromEntries(Object.entries(spots).map(([p, [px, py]]) => [p, { x: px - cx, y: py - cy }]));
+        }
+        // Platz einer gespielten Karte, in px ab der Mitte
+        function cardSpot(place) {
+            if (tablePlan?.[place]) return tablePlan[place];
+            const k = tableScale(), off = SEAT_OFFSETS[place] || SEAT_OFFSETS[2];
+            return { x: off.x * k, y: off.y * k };
+        }
+        // Richtung zum Platz des Spielers: von dort fliegt die Karte ein, dorthin geht der gewonnene Stich
+        function seatDir(place) {
+            if (!tablePlan) { const off = SEAT_OFFSETS[place] || SEAT_OFFSETS[2]; return { x: off.x * 4, y: off.y * 4 }; }
+            const a = document.getElementById(`player-${place}`).getBoundingClientRect(), b = document.getElementById('trick-zone').getBoundingClientRect();
+            return { x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2 };
+        }
+
         function playCardToTable(card, screenPos, playerName) {
             const zone = document.getElementById('trick-zone');
             const container = document.createElement('div');
@@ -2945,10 +3124,9 @@
             container.appendChild(card3d);
             if (playerName) { const tag = document.createElement('span'); tag.className = 'play-tag p' + screenPos; tag.textContent = playerName; container.appendChild(tag); }
 
-            const scale = tableScale();
-            const off = SEAT_OFFSETS[screenPos];
-            const rot = Math.random() * 16 - 8;
-            const finalT = `translate(-50%,-50%) translate(${off.x * scale}px, ${off.y * scale}px) rotate(${rot}deg)`;
+            const spot = cardSpot(screenPos), from = seatDir(screenPos);
+            const rot = (Math.random() * 16 - 8) * (seatCount() > 4 ? .5 : 1);
+            const finalT = `translate(-50%,-50%) translate(${spot.x}px, ${spot.y}px) rotate(${rot}deg)`;
             container.style.transform = finalT;
             container.style.zIndex = 10 + zone.children.length;
             zone.appendChild(container);
@@ -2956,7 +3134,7 @@
 
             if (!reduceMotion) {
                 container.animate([
-                    { transform: `translate(-50%,-50%) translate(${off.x * 4}px, ${off.y * 4}px) rotate(${rot * 4}deg) scale(.7)`, opacity: 0 },
+                    { transform: `translate(-50%,-50%) translate(${from.x}px, ${from.y}px) rotate(${rot * 4}deg) scale(.7)`, opacity: 0 },
                     { transform: finalT, opacity: 1 }
                 ], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1.1)' });
                 // Gegnerkarten drehen sich im Flug um, die eigene kippt auf den Tisch
@@ -3173,7 +3351,7 @@
             const nameInput = document.getElementById('player-name');
             try { const saved = localStorage.getItem('mw-name'); if (saved) nameInput.value = saved; } catch (e) {}
             initFace();
-            addEventListener('resize', layoutHand);
+            addEventListener('resize', () => { layoutHand(); planTable(); });
             let nameTimer;
             nameInput.addEventListener('keydown', e => { if (e.key === 'Enter' && document.body.classList.contains('invited')) joinRoom(); });
             nameInput.addEventListener('input', () => {
@@ -3181,7 +3359,8 @@
                 clearTimeout(nameTimer);
                 nameTimer = setTimeout(announceMe, 300);
             });
-            document.getElementById('rounds-count').addEventListener('change', publishLobby);
+            document.getElementById('rounds-count').addEventListener('change', e => { lobbyPick.rounds = Number(e.target.value); publishLobby(); });
+            document.getElementById('table-size').addEventListener('change', e => { lobbyPick.size = Number(e.target.value); publishLobby(); });
             const levelSelect = document.getElementById('bot-level');
             try { const l = localStorage.getItem('mw-bots'); if (BOT_LEVELS[l]) levelSelect.value = l; } catch (e) {}
             levelSelect.addEventListener('change', () => {
@@ -3200,7 +3379,7 @@
             startHosting();
             const invited = new URLSearchParams(location.search).get('room');
             if (invited) {
-                document.getElementById('join-room-code').value = invited.toUpperCase().slice(0, 8);
+                document.getElementById('join-room-code').value = invite.code = invited.toUpperCase().slice(0, 8);
                 if (getPlayerName()) joinRoom();
                 else { document.body.classList.add('invited'); nameInput.focus(); showJoinMsg('Du wurdest eingeladen! Gib deinen Namen ein und tippe auf „Mitspielen“.', 'info'); }
             }
