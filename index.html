@@ -723,6 +723,10 @@
         .join-row { display: flex; gap: .5rem; } .join-row input { flex: 1; } body .room-join .join-row button { width: auto; margin: 0; padding: 0 1rem; }
         #invite-btn, .invited #start-btn, .invited #start-hint, .invited .lobby-options, .invited #tutorial-btn { display: none; }
         .invited #invite-btn { display: block; margin-top: .9rem; }
+        #alone-btn, .waiting #start-btn, .waiting #start-hint, .waiting .lobby-options, .waiting #tutorial-btn, .waiting #friends-box { display: none; }
+        .waiting #alone-btn { display: block; } .waiting #join-msg { font-size: 1rem; line-height: 1.45; }
+        .waiting #join-msg::before { content: ''; display: inline-block; width: .8em; height: .8em; margin-right: .5em; vertical-align: -.06em; border: 2px solid rgba(94,234,212,.3); border-top-color: #5eead4; border-radius: 50%; animation: wait-spin 1s linear infinite; }
+        @keyframes wait-spin { to { transform: rotate(1turn); } }
 
         @media (max-width: 640px) {
             #player-hand { --card-w: 84px; --card-h: 126px; --card-r: 10px; --card-fs: 14px; }
@@ -862,6 +866,7 @@
                     <div id="face-list" class="hidden"></div>
                     <div id="join-msg" class="text-sm mt-3 hidden" role="status"></div>
                     <button type="button" id="invite-btn" onclick="joinRoom()" class="app-button w-full rounded-xl py-3 font-bold text-lg">Mitspielen →</button>
+                    <button type="button" id="alone-btn" onclick="playAlone()" class="ghost-button w-full rounded-xl py-2 mt-4 text-sm">Lieber allein spielen</button>
                     <div class="lobby-options">
                         <label>Spieler<select id="table-size" class="rounded-lg px-3 py-2"><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></label>
                         <label>Runden<select id="rounds-count" class="rounded-lg px-3 py-2"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15" selected>15</option></select></label>
@@ -873,7 +878,7 @@
                     <button type="button" id="tutorial-btn" onclick="startTutorial()" class="ghost-button tutorial-btn w-full rounded-xl py-2 mt-3 text-sm">🎓 Lernrunde</button>
                 </section>
                 <div class="grid gap-4 sm:gap-5">
-                    <section class="lobby-box rounded-2xl p-4 sm:p-5">
+                    <section id="friends-box" class="lobby-box rounded-2xl p-4 sm:p-5">
                         <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-xl">Mit Freunden <span id="lobby-count" class="text-sm font-normal lobby-muted">(1/6 Spieler)</span></h2><span id="lobby-badge" class="text-xs rounded-full bg-teal-300/10 text-teal-200 border border-teal-300/30 px-3 py-1">Dein Raum</span></div>
                         <div id="lobby-slots" class="grid"></div>
                         <p id="offline-hint" class="hidden text-sm mt-3" style="color:var(--gold)">Du bist gerade offline. Gegen Bots kannst du trotzdem spielen.</p>
@@ -1637,6 +1642,7 @@
         // ---------- Host ----------
         function startHosting() {
             destroyPeer();
+            document.body.classList.remove('waiting');
             net.isHost = true; net.mySeat = 0; net.started = false; net.guests.clear(); net.pending = {};
             createRoomCode();
             publishLobby();
@@ -1796,20 +1802,29 @@
 
         // ---------- Gast ----------
         // Wer über einen Einladungslink kommt, wartet auf den Host. Der ist oft noch in WhatsApp, dann steht seine Seite still.
-        const WAIT_FOR_HOST = 90000;
+        const WAIT_FOR_HOST = 300000; // 5 Minuten
         const invite = { code: '', until: 0 };
-        const WAIT_TEXT = 'Der Host ist gerade nicht erreichbar. Ich versuche es weiter…';
+        const WAIT_TEXT = 'Der Host ist gerade nicht da. Lass die Seite offen, du kommst automatisch in den Raum.';
         const hostWanted = code => rejoinPending(code) || (invite.code === code && Date.now() < invite.until);
+        function playAlone() { // möchte nicht länger auf den Host warten
+            invite.code = '';
+            try { sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
+            startHosting(); showJoinMsg('');
+        }
         function joinRoom(codeArg) {
             const input = document.getElementById('join-room-code');
             const requested = String(codeArg || input?.value || '').trim().toUpperCase();
             if (!/^WIZ-[A-Z0-9]{4}$/.test(requested)) { showJoinMsg('Bitte einen Code wie WIZ-ABCD eingeben.'); return; }
             if (net.isHost && requested === net.code) { showJoinMsg('Das ist dein eigener Raum – teile den Code mit Freunden.'); return; }
-            if (!requireName()) return;
+            if (!requireName()) {
+                if (document.body.classList.replace('waiting', 'invited')) showJoinMsg('Gib deinen Namen ein und tippe auf „Mitspielen“.', 'info');
+                return;
+            }
             if (!window.Peer) { showJoinMsg('Online-Modus ist gerade nicht verfügbar.'); return; }
             document.body.classList.remove('invited');
             const waiting = invite.code === requested && invite.until > 0;
             if (invite.code === requested && !waiting) invite.until = Date.now() + WAIT_FOR_HOST;
+            document.body.classList.toggle('waiting', hostWanted(requested));
             showJoinMsg(rejoinPending(requested) ? 'Verbindung verloren. Ich verbinde dich wieder…' : waiting ? WAIT_TEXT : 'Verbinde…', 'info');
             setNet('wait', 'Verbinde…');
             destroyPeer();
@@ -1848,6 +1863,7 @@
                     if (msg.type === 'bye') { onHostLost(true); return; }
                     if (msg.type === 'welcome') {
                         settled = true; clearTimeout(timer); invite.code = '';
+                        document.body.classList.remove('waiting');
                         try { sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
                         net.joined = true; net.lastHost = Date.now(); net.mySeat = msg.data.seat; net.code = requested;
                         document.querySelector('.room-code').textContent = requested;
@@ -1863,7 +1879,7 @@
             });
         }
 
-        // Nach einem Abbruch im Spiel oder in der Lobby (z. B. kurz die App gewechselt) 90 s lang von selbst zurückkehren
+        // Nach einem Abbruch im Spiel oder in der Lobby (z. B. kurz die App gewechselt) 5 Minuten lang von selbst zurückkehren
         function rejoinPending(code) {
             try { const j = JSON.parse(sessionStorage.getItem('mw-rejoin')); return !!j && j.code === code && Date.now() < j.until; } catch (e) { return false; }
         }
@@ -2313,9 +2329,7 @@
         function enterArena() {
             if (!net.isHost) {
                 if (net.joined) return;
-                invite.code = ''; // wartet noch auf einen Host und möchte lieber allein anfangen
-                try { sessionStorage.removeItem('mw-rejoin'); } catch (e) {}
-                startHosting(); showJoinMsg('');
+                playAlone();
             }
             const name = gameState.tutorial ? getPlayerName() || 'Du' : requireName();
             if (!name) return;
